@@ -1,0 +1,4 @@
+import { PublicHeader } from "@/components/public-header";
+export default function PrivacyPage() {
+  return <><PublicHeader /><main className="container" style={{ paddingBlock: "5rem", maxWidth: 820 }}><p className="eyebrow">سند حقوقی</p><h1>سیاست حریم خصوصی</h1><section className="card" style={{ padding: 28 }}><h2>داده‌های فرم‌ها</h2><p>فقط اطلاعات ضروری درخواست همکاری با محدودیت دسترسی نگهداری می‌شود. مدت دقیق نگهداری توسط مدیر نهایی می‌شود.</p><h2>دستیار اصفیاء</h2><p>دستیار از بانک پاسخ‌های تأییدشده استفاده می‌کند. مکالمات کامل به‌طور پیش‌فرض سیاست اصلی نیستند و فقط رخدادهای کمینه برای محدودیت، گزارش و امنیت نگهداری می‌شوند.</p><h2>کوکی‌ها و ارائه‌های خارجی</h2><p>کوکی اصلی برای نشست مدیر و شناسه کمینه نشست دستیار استفاده می‌شود. Push یا تحلیل تبلیغاتی در نسخه فعال نیست.</p></section></main></>;
+}

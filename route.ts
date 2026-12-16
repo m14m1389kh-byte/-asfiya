@@ -1,0 +1,8 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { authorizeRequest } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+
+const schema=z.object({title:z.string().min(2).max(160).optional(),slug:z.string().regex(/^[a-z0-9-]+$/).optional(),summary:z.string().max(1000).optional(),body:z.string().max(10000).optional(),status:z.enum(["draft","published","archived"]).optional(),pinned:z.boolean().optional()});
+export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:string}>}){const user=await authorizeRequest(request,"content.*");if(!user)return NextResponse.json({error:"Forbidden"},{status:403});const {id}=await params;const parsed=schema.safeParse(await request.json().catch(()=>null));if(!parsed.success)return NextResponse.json({error:"INVALID_INPUT"},{status:400});const existing=await prisma.announcement.findUnique({where:{id}});if(!existing)return NextResponse.json({error:"NOT_FOUND"},{status:404});const item=await prisma.announcement.update({where:{id},data:{...parsed.data,publishedAt:parsed.data.status==="published"?(existing.publishedAt??new Date):parsed.data.status?null:existing.publishedAt}});await prisma.auditLog.create({data:{userId:user.id,action:"UPDATE",entityType:"Announcement",entityId:id}});return NextResponse.json({item})}
+export async function DELETE(request:NextRequest,{params}:{params:Promise<{id:string}>}){const user=await authorizeRequest(request,"content.*");if(!user)return NextResponse.json({error:"Forbidden"},{status:403});const {id}=await params;await prisma.announcement.delete({where:{id}}).catch(()=>null);await prisma.auditLog.create({data:{userId:user.id,action:"DELETE",entityType:"Announcement",entityId:id}});return NextResponse.json({ok:true})}
